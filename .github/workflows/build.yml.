@@ -1,0 +1,25 @@
+name: Build controller APK
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install build tools
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          curl -fL https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.33.0/ecj-3.33.0.jar -o "$RUNNER_TEMP/ecj.jar"
+      - name: Build APK
+        run: |
+          export ECJ_JAR="$RUNNER_TEMP/ecj.jar"
+          bash build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PAC-TV-APK
+          path: PAC-TV-Katleho.apk
